@@ -1,10 +1,13 @@
 // ignore_for_file: prefer_const_constructors_in_immutables
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/core/theme_provider.dart';
 import 'package:evently/screens/home_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:introduction_screen/introduction_screen.dart';
+import 'package:provider/provider.dart';
 
 class Onboarding extends StatefulWidget {
   static const String routeName = "onboarding";
@@ -24,39 +27,55 @@ class _OnboardingState extends State<Onboarding> {
   }
 
   Widget _buildImage(String assetName) {
-    return Image.asset('assets/images/$assetName',fit: BoxFit.contain);
+    return Image.asset('assets/images/$assetName', fit: BoxFit.contain);
   }
 
   @override
   Widget build(BuildContext context) {
+    var provider = Provider.of<ThemeProvider>(context);
+
+    TextStyle titleStyle() {
+      return TextStyle(
+        color: provider.colors.primary,
+        fontSize: 20.sp,
+        fontWeight: FontWeight.bold,
+      );
+    }
+
+    TextStyle bodyStyle() {
+      return TextStyle(
+        color: provider.colors.secondry,
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w500,
+      );
+    }
+
     PageDecoration pageDecoration = PageDecoration(
       imageFlex: 3,
       bodyAlignment: Alignment.bottomLeft,
-      bodyPadding: EdgeInsets.only(bottom: 16.0),
+      bodyPadding: EdgeInsets.only(bottom: 16.h),
     );
+
     return IntroductionScreen(
       key: introKey,
-      globalBackgroundColor: Colors.white,
+      globalBackgroundColor: provider.colors.background,
       allowImplicitScrolling: true,
       pages: [
         PageViewModel(
           titleWidget: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              'onboarding1_title'.tr(),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            child: Text('onboarding1_title'.tr(), style: titleStyle()),
           ),
           bodyWidget: Text(
             'onboarding1_body'.tr(),
             textAlign: TextAlign.start,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: bodyStyle(),
           ),
           image: SafeArea(
             child: Column(
               children: [
                 _buildImage("logo2.png"),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Expanded(child: _buildImage('onboarding1.png')),
               ],
             ),
@@ -66,21 +85,18 @@ class _OnboardingState extends State<Onboarding> {
         PageViewModel(
           titleWidget: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              'onboarding2_title'.tr(),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            child: Text('onboarding2_title'.tr(), style: titleStyle()),
           ),
           bodyWidget: Text(
             'onboarding2_body'.tr(),
             textAlign: TextAlign.start,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: bodyStyle(),
           ),
           image: SafeArea(
             child: Column(
               children: [
                 _buildImage("logo2.png"),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _buildImage('onboarding2.png'),
               ],
             ),
@@ -90,21 +106,18 @@ class _OnboardingState extends State<Onboarding> {
         PageViewModel(
           titleWidget: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              'onboarding3_title'.tr(),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            child: Text('onboarding3_title'.tr(), style: titleStyle()),
           ),
           bodyWidget: Text(
             'onboarding3_body'.tr(),
             textAlign: TextAlign.start,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: bodyStyle(),
           ),
           image: SafeArea(
             child: Column(
               children: [
                 _buildImage("logo2.png"),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _buildImage('onboarding3.png'),
               ],
             ),
@@ -120,54 +133,46 @@ class _OnboardingState extends State<Onboarding> {
       showSkipButton: true,
       skip: Text(""),
       back: Container(
-        padding: EdgeInsets.all(12),
+        padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          border: BoxBorder.all(color: Color(0xff5669FF), width: 1),
+          border: BoxBorder.all(color: Color(0xff5669FF), width: 1.w),
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.arrow_back, color: Color(0xff5669FF), size: 18),
+        child: Icon(Icons.arrow_back, color: Color(0xff5669FF), size: 18.r),
       ),
       next: Container(
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
-          border: BoxBorder.all(color: Color(0xff5669FF), width: 1),
+          border: BoxBorder.all(color: Color(0xff5669FF), width: 1.w),
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.arrow_forward,
-          color: Color(0xff5669FF),
-          size: 18,
-        ),
+        child: Icon(Icons.arrow_forward, color: Color(0xff5669FF), size: 18.r),
       ),
       done: Container(
-        padding: EdgeInsets.all(12),
+        padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          border: BoxBorder.all(color: Color(0xff5669FF), width: 1),
+          border: BoxBorder.all(color: Color(0xff5669FF), width: 1.w),
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.arrow_forward,
-          color: Color(0xff5669FF),
-          size: 18,
-        ),
+        child: Icon(Icons.arrow_forward, color: Color(0xff5669FF), size: 18.r),
       ),
       curve: Curves.fastLinearToSlowEaseIn,
-      controlsMargin: const EdgeInsets.all(16),
+      controlsMargin: EdgeInsets.all(16.r),
       controlsPadding: kIsWeb
-          ? const EdgeInsets.all(12.0)
-          : const EdgeInsets.fromLTRB(8.0, 4.0, 8.0, 4.0),
-      dotsDecorator: const DotsDecorator(
+          ? EdgeInsets.all(12.r)
+          : EdgeInsets.fromLTRB(8.w, 4.h, 8.w, 4.h),
+      dotsDecorator: DotsDecorator(
         activeColor: Color(0xff5669FF),
-        size: Size(8.0, 8.0),
-        color: Color(0xFF1C1C1C),
-        activeSize: Size(22, 8),
+        size: Size(8.w, 8.h),
+        color: provider.colors.secondry,
+        activeSize: Size(22.w, 8.h),
         activeShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(25.0)),
+          borderRadius: BorderRadius.all(Radius.circular(26.r)),
         ),
       ),
-      dotsContainerDecorator: const ShapeDecoration(
+      dotsContainerDecorator: ShapeDecoration(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8.0)),
+          borderRadius: BorderRadius.all(Radius.circular(8.r)),
         ),
       ),
     );

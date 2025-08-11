@@ -1,0 +1,279 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/core/theming.dart';
+import 'package:evently/firebase/firebase_manager.dart';
+import 'package:evently/models/task_model.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class AddEvent extends StatefulWidget {
+  static const String routeName = "addEvent";
+  const AddEvent({super.key});
+
+  @override
+  State<AddEvent> createState() => _AddEventState();
+}
+
+class _AddEventState extends State<AddEvent> {
+  int selected = 0;
+  List<String> items = [
+    "exhibition",
+    "sport",
+    "birthday",
+    "meeting",
+    "gaming",
+    "eating",
+    "holiday",
+    "workshop",
+    "bookclub",
+  ];
+  DateTime selectedDate=DateTime.now();
+  TimeOfDay selectedTime=TimeOfDay.now();
+  TextEditingController titleController = TextEditingController();
+  TextEditingController descriptionController = TextEditingController();
+  var formKey = GlobalKey<FormState>();
+
+  TextStyle textStyle(Color color) {
+    return TextStyle(
+      fontWeight: FontWeight.w500,
+      fontSize: 16.sp,
+      color: color,
+    );
+  }
+
+   selectDate() async {
+    DateTime? date = await showDatePicker(
+      context: context,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(Duration(days: 356 * 3)),
+    );
+    if(date!=null){
+      selectedDate=date;
+    setState(() {});
+    }
+  }
+
+  selectTime() async {
+    TimeOfDay? time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if(time!=null){
+      selectedTime=time;
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: lightColors.primary, size: 26.r),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          'Create Event',
+          style: TextStyle(
+            color: lightColors.primary,
+            fontSize: 22.sp,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.r),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16.h,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadiusGeometry.circular(16.r),
+                child: Image.asset("assets/images/${items[selected]}.png"),
+              ),
+              SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) {
+                    return ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 8.h,
+                        ),
+                        backgroundColor: selected == index
+                            ? lightColors.primary
+                            : lightColors.background,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadiusGeometry.circular(38.r),
+                          side: BorderSide(color: lightColors.primary),
+                        ),
+                      ),
+                      onPressed: () {
+                        selected = index;
+                        setState(() {});
+                      },
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(right: 8.w),
+                            child: Icon(
+                              Icons.menu_book_outlined,
+                              size: 22.r,
+                              color: selected == index
+                                  ? lightColors.background
+                                  : lightColors.primary,
+                            ),
+                          ),
+                          Text(
+                            items[index],
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                              color: selected == index
+                                  ? lightColors.background
+                                  : lightColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  itemCount: 9,
+                  separatorBuilder: (BuildContext context, int index) {
+                    return SizedBox(width: 10.w);
+                  },
+                ),
+              ),
+              Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 16.h,
+                  children: [
+                    Text("Title", style: textStyle(lightColors.secondry)),
+                    TextFormField(
+                      controller: titleController,
+                      validator: (value) {
+                        if(value==null || value.isEmpty ){
+                          return "you have to add a title";
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.edit_square),
+                        hintText: "Event Title",
+                      ),
+                    ),
+                    Text("Description", style: textStyle(lightColors.secondry)),
+                    TextFormField(
+                      controller: descriptionController,
+                      validator: (value) {
+                        if(value==null || value.isEmpty ){
+                          return "you have to add a description";
+                        }
+                        return null;
+                      },
+                      maxLines: 4,
+                      decoration: InputDecoration(
+                        hintText: "Event Description",
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Icon(Icons.calendar_month_outlined),
+                        SizedBox(width: 10.w),
+                        Text(
+                          "Event Date",
+                          style: textStyle(lightColors.secondry),
+                        ),
+                        Spacer(),
+                        GestureDetector(
+                          child: Text(DateFormat(
+                                    "dd/MM/yyyy",
+                                  ).format(selectedDate),
+                            style: textStyle(lightColors.primary),
+                          ),
+                          onTap: () {
+                            selectDate();
+                          },
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time_rounded),
+                        SizedBox(width: 10.w),
+                        Text(
+                          "Event Time",
+                          style: textStyle(lightColors.secondry),
+                        ),
+                        Spacer(),
+                        GestureDetector(
+                          child: Text(selectedTime.format(context),
+                            style: textStyle(lightColors.primary),
+                          ),
+                          onTap: () {
+                            selectTime();
+                          },
+                        ),
+                      ],
+                    ),
+                    Text("Location", style: textStyle(lightColors.secondry)),
+                    Container(
+                      height: 62.h,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16.r),
+                        border: Border.all(color: lightColors.primary),
+                      ),
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8.r),
+                                color: lightColors.primary,
+                              ),
+                              padding: EdgeInsets.all(12),
+                              child: Icon(
+                                Icons.location_searching_outlined,
+                                color: lightColors.background,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            "Choose Event Location",
+                            style: textStyle(lightColors.primary),
+                          ),
+                          Spacer(),
+                          Padding(
+                            padding: EdgeInsets.only(right: 12),
+                            child: Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: lightColors.primary,
+                              size: 18,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ElevatedButton(onPressed: () {
+                      if(formKey.currentState!.validate()){
+                        TaskModel taskModel=TaskModel(time: selectedTime, description: descriptionController.text, date: selectedDate, title: titleController.text, category: items[selected]);
+                        FirebaseManager.createEvent(taskModel);
+                        Navigator.pop(context);
+                      }
+                    }, child: Text("Add Event")),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

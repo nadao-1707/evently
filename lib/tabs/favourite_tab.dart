@@ -1,5 +1,8 @@
+import 'package:evently/cards/event_card.dart';
 import 'package:evently/core/theming.dart';
+import 'package:evently/firebase/firebase_manager.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FavouriteTab extends StatelessWidget {
   const FavouriteTab({super.key});
@@ -7,11 +10,11 @@ class FavouriteTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Container(
-        padding: EdgeInsets.only(left: 16, right: 16, top: 16),
-        child: Column(
-          children: [
-            TextField(
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.only(left: 16, right: 16, top: 16),
+            child: TextField(
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 prefixIconColor: lightColors.primary,
@@ -35,8 +38,38 @@ class FavouriteTab extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: StreamBuilder(
+              stream: FirebaseManager.getUserFavTasksCollection(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+      
+                if (snapshot.hasError) {
+                  return Center(child: Text('Something went wrong'));
+                }
+      
+                var tasks = snapshot.data ?? [];
+      
+                if (tasks.isEmpty) {
+                  return Center(child: Text('No tasks found.'));
+                }
+      
+                return ListView.separated(
+                  padding: EdgeInsets.all(16.r),
+                  itemBuilder: (context, index) {
+                    return EventCard(task: tasks[index]);
+                  },
+                  separatorBuilder: (context, index) =>
+                      SizedBox(height: 16.h),
+                  itemCount: tasks.length,
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

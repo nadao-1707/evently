@@ -1,11 +1,40 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/cards/event_card.dart';
+import 'package:evently/core/theme_provider.dart';
 import 'package:evently/core/theming.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+import 'package:evently/firebase/user_provider.dart';
+import 'package:evently/firebase/firebase_manager.dart';
 
-class HomeTab extends StatelessWidget {
+class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
 
   @override
+  State<HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends State<HomeTab> {
+  int selected = 0;
+  List<String> items = [
+    "exhibition",
+    "sport",
+    "birthday",
+    "meeting",
+    "gaming",
+    "eating",
+    "holiday",
+    "workshop",
+    "bookclub",
+  ];
+  String language = "EN";
+  String theme = "Light";
+
+  @override
   Widget build(BuildContext context) {
+    var provider = Provider.of<ThemeProvider>(context);
+    var userProvider = Provider.of<UserProvider>(context);
     return Column(
       children: [
         AppBar(
@@ -33,7 +62,7 @@ class HomeTab extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "John Safwat",
+                        userProvider.userModel?.name ?? '',
                         style: TextStyle(
                           color: lightColors.background,
                           fontWeight: FontWeight.bold,
@@ -45,24 +74,46 @@ class HomeTab extends StatelessWidget {
                   Spacer(),
                   Padding(
                     padding: EdgeInsets.all(8.0),
-                    child: Icon(
-                      Icons.light_mode_outlined,
+                    child: IconButton(
+                      icon: Icon(
+                        theme == "Light"
+                            ? Icons.light_mode_outlined
+                            : Icons.nights_stay_outlined,
+                      ),
                       color: lightColors.background,
+                      onPressed: () {
+                        if (theme == "Ligth") {
+                          theme = "Dark";
+                        } else {
+                          theme = "Light";
+                        }
+                        setState(() {});
+                        provider.toggleTheme();
+                      },
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      if (language == "EN") {
+                        language = "AR";
+                        context.setLocale(Locale('ar'));
+                      } else {
+                        language = "EN";
+                        context.setLocale(Locale('en'));
+                      }
+                      setState(() {});
+                    },
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(
                         lightColors.background,
                       ),
                     ),
                     child: Text(
-                      "EN",
+                      language,
                       style: TextStyle(
                         color: lightColors.primary,
                         fontSize: 14,
-                        fontWeight: FontWeight.bold
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -87,12 +138,91 @@ class HomeTab extends StatelessWidget {
                   ),
                 ],
               ),
-              ElevatedButton(onPressed: (){}, child: Row(
-                children: [
-                  
-                ],
-              ))
+              SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) {
+                    return ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 8.h,
+                        ),
+                        backgroundColor: selected == index
+                            ? lightColors.background
+                            : lightColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadiusGeometry.circular(38.r),
+                          side: BorderSide(color: lightColors.background),
+                        ),
+                      ),
+                      onPressed: () {
+                        selected = index;
+                        setState(() {});
+                      },
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(right: 8.w),
+                            child: Icon(
+                              Icons.menu_book_outlined,
+                              size: 22.r,
+                              color: selected == index
+                                  ? lightColors.primary
+                                  : lightColors.background,
+                            ),
+                          ),
+                          Text(
+                            items[index],
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                              color: selected == index
+                                  ? lightColors.primary
+                                  : lightColors.background,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  itemCount: 9,
+                  separatorBuilder: (BuildContext context, int index) {
+                    return SizedBox(width: 10.w);
+                  },
+                ),
+              ),
             ],
+          ),
+        ),
+        Expanded(
+          child: StreamBuilder(
+            stream: FirebaseManager.getUserTasksCollection(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(child: CircularProgressIndicator());
+              }
+
+              if (snapshot.hasError) {
+                return Center(child: Text('Something went wrong'));
+              }
+
+              var tasks = snapshot.data ?? [];
+              
+              if (tasks.isEmpty) {
+                return Center(child: Text('No tasks found.'));
+              }
+
+              return ListView.separated(
+                padding: EdgeInsets.all(16.r),
+                itemBuilder: (context, index) {
+                  return EventCard(task: tasks[index]);
+                },
+                separatorBuilder: (context, index) => SizedBox(height: 16.h),
+                itemCount: tasks.length,
+              );
+            },
           ),
         ),
       ],

@@ -1,9 +1,12 @@
-import 'package:evently/core/theming.dart';
+import 'package:evently/core/theme_provider.dart';
+import 'package:evently/screens/add_event.dart';
 import 'package:evently/tabs/favourite_tab.dart';
 import 'package:evently/tabs/home_tab.dart';
 import 'package:evently/tabs/map_tab.dart';
 import 'package:evently/tabs/profile_tab.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 
 class Home extends StatefulWidget {
   static const String routeName = "home";
@@ -20,12 +23,13 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
+    var provider = Provider.of<ThemeProvider>(context);
     return Scaffold(
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        fixedColor: lightColors.buttons,
-        backgroundColor: lightColors.primary,
-        unselectedItemColor: lightColors.buttons,
+        fixedColor: provider.colors.buttons,
+        backgroundColor: provider.colors.primary,
+        unselectedItemColor: provider.colors.buttons,
         items: [
           BottomNavigationBarItem(
             icon: Icon(currentIndex == 0 ? Icons.home : Icons.home_outlined),
@@ -61,14 +65,15 @@ class _HomeState extends State<Home> {
       ),
       body: tabs[currentIndex],
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          Navigator.pushNamed(context, AddEvent.routeName);
+        },
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(35),
-          side: BorderSide(width: 3,color: lightColors.background)
+          borderRadius: BorderRadiusGeometry.circular(34.r),
+          side: BorderSide(width: 3, color: provider.colors.background),
         ),
-        backgroundColor: lightColors.primary,
-        child: Icon(Icons.add,color: lightColors.buttons,size: 35 ,),
-
+        backgroundColor: provider.colors.primary,
+        child: Icon(Icons.add, color: provider.colors.buttons, size: 34.r),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );

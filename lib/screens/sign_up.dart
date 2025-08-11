@@ -1,5 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:evently/core/theming.dart';
+import 'package:evently/firebase/firebase_manager.dart';
+import 'package:evently/models/user_model.dart';
+import 'package:evently/screens/login.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,6 +19,7 @@ class _SignUpState extends State<SignUp> {
   var formKey = GlobalKey<FormState>();
 
   bool hideText = true;
+  bool hideReText = true;
 
   List<bool> selected = [true, false];
 
@@ -23,6 +27,16 @@ class _SignUpState extends State<SignUp> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   TextEditingController rePasswordController = TextEditingController();
+
+  onSuccess() {
+    Navigator.pushReplacementNamed(context, Login.routeName);
+  }
+
+  onFail(String message) {
+    return ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,18 +134,18 @@ class _SignUpState extends State<SignUp> {
                           }
                           return null;
                         },
-                        obscureText: hideText,
+                        obscureText: hideReText,
                         decoration: InputDecoration(
                           hintText: "Re Password",
                           prefixIcon: Icon(Icons.lock),
                           suffixIcon: IconButton(
                             icon: Icon(
-                              hideText
+                              hideReText
                                   ? Icons.visibility
                                   : Icons.visibility_off,
                             ),
                             onPressed: () {
-                              hideText = !hideText;
+                              hideReText = !hideReText;
                               setState(() {});
                             },
                           ),
@@ -139,7 +153,15 @@ class _SignUpState extends State<SignUp> {
                       ),
                       ElevatedButton(
                         onPressed: () {
-                          formKey.currentState!.validate();
+                          if (formKey.currentState!.validate()) {
+                            UserModel user=UserModel(email: emailController.text,name: nameController.text);
+                            FirebaseManager.signUp(
+                              user,
+                              passwordController.text,
+                              onSuccess,
+                              onFail,
+                            );
+                          }
                         },
                         child: Text("Create Account"),
                       ),

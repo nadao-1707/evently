@@ -1,7 +1,6 @@
 import 'package:evently/core/colors/dark_colors.dart';
 import 'package:evently/core/colors/light_colors.dart';
 import 'package:evently/core/colors/main_colors.dart';
-import 'package:evently/core/main_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,46 +11,46 @@ class Theming {
   static ThemeData lightTheme() {
     return ThemeData(
       scaffoldBackgroundColor: lightColors.background,
-      textTheme: TextTheme(
-        titleLarge: MainStyles.titleLarge(lightColors.primary),
-        bodySmall: MainStyles.bodySmall(lightColors.secondry),
-      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          padding: EdgeInsets.symmetric(vertical: 16),
+          padding: EdgeInsets.symmetric(vertical: 16.h),
           backgroundColor: lightColors.primary,
           foregroundColor: lightColors.buttons,
-          textStyle: MainStyles.titleMedium(lightColors.buttons),
+          textStyle: TextStyle(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.w500,
+            color: lightColors.buttons,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
           ),
         ),
       ),
       toggleButtonsTheme: ToggleButtonsThemeData(
-        borderRadius: BorderRadius.circular(30),
-        borderWidth: 2,
+        borderRadius: BorderRadius.circular(30.r),
+        borderWidth: 2.w,
         borderColor: lightColors.primary,
         selectedBorderColor: lightColors.primary,
         fillColor: lightColors.primary,
         selectedColor: lightColors.background,
         color: lightColors.primary,
-        constraints: BoxConstraints(minHeight: 30, minWidth: 44),
+        constraints: BoxConstraints(minHeight: 30.h, minWidth: 44.w),
       ),
       inputDecorationTheme: InputDecorationTheme(
         prefixIconColor: lightColors.fields,
         suffixIconColor: lightColors.fields,
+        hintStyle: TextStyle(fontSize: 16.sp,fontWeight: FontWeight.w500,color: lightColors.fields),
         errorStyle: TextStyle(fontSize: 12.sp),
-        hintStyle: MainStyles.bodySmall(lightColors.fields),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           borderSide: BorderSide(color: lightColors.fields),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           borderSide: BorderSide(color: lightColors.fields),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           borderSide: BorderSide(color: lightColors.fields),
         ),
       ),
@@ -61,9 +60,48 @@ class Theming {
   static ThemeData darkTheme() {
     return ThemeData(
       scaffoldBackgroundColor: darkColors.background,
-      textTheme: TextTheme(
-        titleLarge: MainStyles.titleLarge(darkColors.primary),
-        bodySmall: MainStyles.bodySmall(darkColors.secondry),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          padding: EdgeInsets.symmetric(vertical: 16.h),
+          backgroundColor: darkColors.primary,
+          foregroundColor: darkColors.buttons,
+          textStyle: TextStyle(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.w500,
+            color: darkColors.buttons,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+        ),
+      ),
+      toggleButtonsTheme: ToggleButtonsThemeData(
+        borderRadius: BorderRadius.circular(30.r),
+        borderWidth: 2.w,
+        borderColor: darkColors.primary,
+        selectedBorderColor: darkColors.primary,
+        fillColor: darkColors.primary,
+        selectedColor: darkColors.background,
+        color: darkColors.primary,
+        constraints: BoxConstraints(minHeight: 30.h, minWidth: 44.w),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        prefixIconColor: darkColors.fields,
+        suffixIconColor: darkColors.fields,
+        hintStyle: TextStyle(fontSize: 16.sp,fontWeight: FontWeight.w500,color: darkColors.fields),
+        errorStyle: TextStyle(fontSize: 12.sp),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: darkColors.fields),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: darkColors.fields),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: darkColors.fields),
+        ),
       ),
     );
   }

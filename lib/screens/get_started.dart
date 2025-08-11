@@ -3,6 +3,7 @@ import 'package:evently/cache.dart';
 import 'package:evently/core/theme_provider.dart';
 import 'package:evently/screens/onboarding.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 class GetStarted extends StatefulWidget {
@@ -29,26 +30,26 @@ class _GetStartedState extends State<GetStarted> {
     return Scaffold(
       body: SafeArea(
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+            spacing: 8.h,
             children: [
               Image.asset("assets/images/logo2.png"),
               Image.asset("assets/images/get_started.png"),
               Text(
                 "get_started_title".tr(),
-                style: Theme.of(context).textTheme.titleLarge,
+                style: TextStyle(fontSize: 20.sp,fontWeight: FontWeight.bold,color: provider.colors.primary),
               ),
               Text(
                 "get_started_body".tr(),
-                style: Theme.of(context).textTheme.bodySmall,
+                style: TextStyle(fontSize: 16.sp,fontWeight: FontWeight.w500,color: provider.colors.secondry),
               ),
               Row(
                 children: [
                   Text(
                     "Language".tr(),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: TextStyle(fontSize: 20.sp,fontWeight: FontWeight.w500,color: provider.colors.primary)
                   ),
                   Spacer(),
                   ToggleButtons(
@@ -82,7 +83,7 @@ class _GetStartedState extends State<GetStarted> {
               ),
               Row(
                 children: [
-                  Text("Theme".tr(), style: Theme.of(context).textTheme.titleLarge),
+                  Text("Theme".tr(), style: TextStyle(fontSize: 20.sp,fontWeight: FontWeight.w500,color: provider.colors.primary)),
                   Spacer(),
                   ToggleButtons(
                     isSelected: isSelected2,
