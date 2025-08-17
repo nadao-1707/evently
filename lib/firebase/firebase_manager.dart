@@ -120,6 +120,35 @@ class FirebaseManager {
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
 
+  static Stream<List<TaskModel>> getUserTasksCollectionByCategory(
+    String category,
+  ) {
+    if (category == "all") {
+      return FirebaseFirestore.instance
+          .collection("tasks")
+          .where("uid", isEqualTo: uid)
+          .withConverter<TaskModel>(
+            fromFirestore: (snapshot, _) =>
+                TaskModel.fromJson(snapshot.data()!),
+            toFirestore: (task, _) => task.toJson(),
+          )
+          .snapshots()
+          .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+    } else {
+      return FirebaseFirestore.instance
+          .collection("tasks")
+          .where("uid", isEqualTo: uid)
+          .where("category", isEqualTo: category)
+          .withConverter<TaskModel>(
+            fromFirestore: (snapshot, _) =>
+                TaskModel.fromJson(snapshot.data()!),
+            toFirestore: (task, _) => task.toJson(),
+          )
+          .snapshots()
+          .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+    }
+  }
+
   static Stream<List<TaskModel>> getUserFavTasksCollection() {
     return FirebaseFirestore.instance
         .collection("tasks")
@@ -141,6 +170,20 @@ class FirebaseManager {
         .get();
     for (var doc in querySnapshot.docs) {
       await doc.reference.update({"isFav": state});
+    }
+  }
+
+  static updateTask(TaskModel oldData, TaskModel newData) async {
+    final instance = await FirebaseFirestore.instance
+        .collection("tasks")
+        .where("uid", isEqualTo: uid)
+        .where("title", isEqualTo: oldData.title)
+        .where("description", isEqualTo: oldData.description)
+        .where("isFav", isEqualTo: oldData.isFav)
+        .get();
+    for (var doc in instance.docs) {
+      newData.uid = uid;
+      await doc.reference.update(newData.toJson());
     }
   }
 

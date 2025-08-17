@@ -26,11 +26,13 @@ class _AddEventState extends State<AddEvent> {
     "workshop",
     "bookclub",
   ];
-  DateTime selectedDate=DateTime.now();
-  TimeOfDay selectedTime=TimeOfDay.now();
+  DateTime selectedDate = DateTime.now();
+  TimeOfDay selectedTime = TimeOfDay.now();
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
   var formKey = GlobalKey<FormState>();
+
+  TaskModel? originalTask;
 
   TextStyle textStyle(Color color) {
     return TextStyle(
@@ -40,15 +42,15 @@ class _AddEventState extends State<AddEvent> {
     );
   }
 
-   selectDate() async {
+  selectDate() async {
     DateTime? date = await showDatePicker(
       context: context,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(Duration(days: 356 * 3)),
     );
-    if(date!=null){
-      selectedDate=date;
-    setState(() {});
+    if (date != null) {
+      selectedDate = date;
+      setState(() {});
     }
   }
 
@@ -57,10 +59,31 @@ class _AddEventState extends State<AddEvent> {
       context: context,
       initialTime: TimeOfDay.now(),
     );
-    if(time!=null){
-      selectedTime=time;
+    if (time != null) {
+      selectedTime = time;
     }
     setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      var taskData = ModalRoute.of(context)?.settings.arguments;
+      if (taskData != null) {
+        originalTask = taskData as TaskModel;
+        titleController.text = originalTask!.title;
+        descriptionController.text = originalTask!.description;
+        selectedDate = originalTask!.date;
+        selectedTime = originalTask!.time;
+        for (int i = 0; i < items.length; i++) {
+          if (items[i] == originalTask!.category.toLowerCase()) {
+            selected = i;
+          }
+        }
+        setState(() {});
+      }
+    });
   }
 
   @override
@@ -157,7 +180,7 @@ class _AddEventState extends State<AddEvent> {
                     TextFormField(
                       controller: titleController,
                       validator: (value) {
-                        if(value==null || value.isEmpty ){
+                        if (value == null || value.isEmpty) {
                           return "you have to add a title";
                         }
                         return null;
@@ -171,7 +194,7 @@ class _AddEventState extends State<AddEvent> {
                     TextFormField(
                       controller: descriptionController,
                       validator: (value) {
-                        if(value==null || value.isEmpty ){
+                        if (value == null || value.isEmpty) {
                           return "you have to add a description";
                         }
                         return null;
@@ -191,9 +214,8 @@ class _AddEventState extends State<AddEvent> {
                         ),
                         Spacer(),
                         GestureDetector(
-                          child: Text(DateFormat(
-                                    "dd/MM/yyyy",
-                                  ).format(selectedDate),
+                          child: Text(
+                            DateFormat("dd/MM/yyyy").format(selectedDate),
                             style: textStyle(lightColors.primary),
                           ),
                           onTap: () {
@@ -212,7 +234,8 @@ class _AddEventState extends State<AddEvent> {
                         ),
                         Spacer(),
                         GestureDetector(
-                          child: Text(selectedTime.format(context),
+                          child: Text(
+                            selectedTime.format(context),
                             style: textStyle(lightColors.primary),
                           ),
                           onTap: () {
@@ -260,13 +283,29 @@ class _AddEventState extends State<AddEvent> {
                         ],
                       ),
                     ),
-                    ElevatedButton(onPressed: () {
-                      if(formKey.currentState!.validate()){
-                        TaskModel taskModel=TaskModel(time: selectedTime, description: descriptionController.text, date: selectedDate, title: titleController.text, category: items[selected]);
-                        FirebaseManager.createEvent(taskModel);
-                        Navigator.pop(context);
-                      }
-                    }, child: Text("Add Event")),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (formKey.currentState!.validate()) {
+                          TaskModel taskModel = TaskModel(
+                            time: selectedTime,
+                            description: descriptionController.text,
+                            date: selectedDate,
+                            title: titleController.text,
+                            category: items[selected],
+                          );
+                          if (originalTask == null) {
+                            FirebaseManager.createEvent(taskModel);
+                          } else {
+                            FirebaseManager.updateTask(
+                              originalTask as TaskModel,
+                              taskModel,
+                            );
+                          }
+                          Navigator.pop(context);
+                        }
+                      },
+                      child: Text("Add Event"),
+                    ),
                   ],
                 ),
               ),

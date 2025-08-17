@@ -18,6 +18,7 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> {
   int selected = 0;
   List<String> items = [
+    "all",
     "exhibition",
     "sport",
     "birthday",
@@ -187,7 +188,7 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                     );
                   },
-                  itemCount: 9,
+                  itemCount: 10,
                   separatorBuilder: (BuildContext context, int index) {
                     return SizedBox(width: 10.w);
                   },
@@ -198,7 +199,7 @@ class _HomeTabState extends State<HomeTab> {
         ),
         Expanded(
           child: StreamBuilder(
-            stream: FirebaseManager.getUserTasksCollection(),
+            stream: FirebaseManager.getUserTasksCollectionByCategory(items[selected]),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
