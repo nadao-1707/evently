@@ -1,11 +1,35 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:evently/cards/event_card.dart';
 import 'package:evently/core/theming.dart';
 import 'package:evently/firebase/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class FavouriteTab extends StatelessWidget {
+class FavouriteTab extends StatefulWidget {
   const FavouriteTab({super.key});
+
+  @override
+  State<FavouriteTab> createState() => _FavouriteTabState();
+}
+
+class _FavouriteTabState extends State<FavouriteTab> {
+  TextEditingController searchController = TextEditingController();
+  String query = "";
+
+  @override
+  void initState() {
+    super.initState();
+    searchController.addListener(() {
+      query = searchController.text;
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +39,7 @@ class FavouriteTab extends StatelessWidget {
           Container(
             padding: EdgeInsets.only(left: 16, right: 16, top: 16),
             child: TextField(
+              controller: searchController,
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 prefixIconColor: lightColors.primary,
@@ -46,25 +71,29 @@ class FavouriteTab extends StatelessWidget {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(child: CircularProgressIndicator());
                 }
-      
+
                 if (snapshot.hasError) {
                   return Center(child: Text('Something went wrong'));
                 }
-      
+
                 var tasks = snapshot.data ?? [];
-      
+
                 if (tasks.isEmpty) {
                   return Center(child: Text('No tasks found.'));
                 }
-      
+
+                var filteredTasks = tasks.where((element) {
+                  return element.title.toLowerCase().contains(query) ||
+                      element.description.toLowerCase().contains(query);
+                }).toList();
+
                 return ListView.separated(
                   padding: EdgeInsets.all(16.r),
                   itemBuilder: (context, index) {
-                    return EventCard(task: tasks[index]);
+                    return EventCard(task: filteredTasks[index]);
                   },
-                  separatorBuilder: (context, index) =>
-                      SizedBox(height: 16.h),
-                  itemCount: tasks.length,
+                  separatorBuilder: (context, index) => SizedBox(height: 16.h),
+                  itemCount: filteredTasks.length,
                 );
               },
             ),
