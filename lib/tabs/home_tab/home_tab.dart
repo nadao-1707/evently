@@ -1,12 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/base.dart';
 import 'package:evently/cards/event_card.dart';
 import 'package:evently/core/theme_provider.dart';
 import 'package:evently/core/theming.dart';
+import 'package:evently/tabs/home_tab/home_tab_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:evently/firebase/user_provider.dart';
-import 'package:evently/firebase/firebase_manager.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -15,7 +16,8 @@ class HomeTab extends StatefulWidget {
   State<HomeTab> createState() => _HomeTabState();
 }
 
-class _HomeTabState extends State<HomeTab> {
+class _HomeTabState extends BaseView<HomeTab, HomeTabViewModel>
+    implements HomeTabConnector {
   int selected = 0;
   List<String> items = [
     "all",
@@ -31,6 +33,12 @@ class _HomeTabState extends State<HomeTab> {
   ];
   String language = "EN";
   String theme = "Light";
+
+  @override
+  void initState() {
+    super.initState();
+    viewModel.connector = this;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +207,7 @@ class _HomeTabState extends State<HomeTab> {
         ),
         Expanded(
           child: StreamBuilder(
-            stream: FirebaseManager.getUserTasksCollectionByCategory(items[selected]),
+            stream: viewModel.getUserTasksCollectionByCategory(items[selected]),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
@@ -210,7 +218,7 @@ class _HomeTabState extends State<HomeTab> {
               }
 
               var tasks = snapshot.data ?? [];
-              
+
               if (tasks.isEmpty) {
                 return Center(child: Text('No tasks found.'));
               }
@@ -228,5 +236,10 @@ class _HomeTabState extends State<HomeTab> {
         ),
       ],
     );
+  }
+
+  @override
+  HomeTabViewModel initViewModel() {
+    return HomeTabViewModel();
   }
 }

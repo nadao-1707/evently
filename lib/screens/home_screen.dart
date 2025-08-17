@@ -1,7 +1,7 @@
 import 'package:evently/core/theme_provider.dart';
-import 'package:evently/screens/add_event.dart';
+import 'package:evently/screens/add_event/add_event.dart';
 import 'package:evently/tabs/favourite_tab.dart';
-import 'package:evently/tabs/home_tab.dart';
+import 'package:evently/tabs/home_tab/home_tab.dart';
 import 'package:evently/tabs/map_tab.dart';
 import 'package:evently/tabs/profile_tab.dart';
 import 'package:flutter/material.dart';

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:evently/core/theme_provider.dart';
 import 'package:evently/core/theming.dart';
 import 'package:evently/firebase/firebase_manager.dart';
-import 'package:evently/screens/login.dart';
+import 'package:evently/screens/login/login.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';

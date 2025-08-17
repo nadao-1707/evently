@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:evently/cards/event_card.dart';
 import 'package:evently/core/theming.dart';
 import 'package:evently/firebase/firebase_manager.dart';

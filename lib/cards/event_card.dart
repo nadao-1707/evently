@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:evently/core/theming.dart';
 import 'package:evently/firebase/firebase_manager.dart';
 import 'package:evently/models/task_model.dart';
-import 'package:evently/screens/add_event.dart';
+import 'package:evently/screens/add_event/add_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

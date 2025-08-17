@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/base.dart';
 import 'package:evently/core/theming.dart';
-import 'package:evently/firebase/firebase_manager.dart';
 import 'package:evently/models/task_model.dart';
+import 'package:evently/screens/add_event/add_event_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -13,7 +14,7 @@ class AddEvent extends StatefulWidget {
   State<AddEvent> createState() => _AddEventState();
 }
 
-class _AddEventState extends State<AddEvent> {
+class _AddEventState extends BaseView<AddEvent,AddEventViewModel> implements AddEventConnector {
   int selected = 0;
   List<String> items = [
     "exhibition",
@@ -42,32 +43,10 @@ class _AddEventState extends State<AddEvent> {
     );
   }
 
-  selectDate() async {
-    DateTime? date = await showDatePicker(
-      context: context,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(Duration(days: 356 * 3)),
-    );
-    if (date != null) {
-      selectedDate = date;
-      setState(() {});
-    }
-  }
-
-  selectTime() async {
-    TimeOfDay? time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (time != null) {
-      selectedTime = time;
-    }
-    setState(() {});
-  }
-
   @override
-  void initState() {
+  initState(){
     super.initState();
+    viewModel.connector=this;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       var taskData = ModalRoute.of(context)?.settings.arguments;
       if (taskData != null) {
@@ -84,6 +63,31 @@ class _AddEventState extends State<AddEvent> {
         setState(() {});
       }
     });
+  }
+
+  @override
+  selectDate() async {
+    DateTime? date = await showDatePicker(
+      context: context,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(Duration(days: 356 * 3)),
+    );
+    if (date != null) {
+      selectedDate = date;
+      setState(() {});
+    }
+  }
+
+  @override
+  selectTime() async {
+    TimeOfDay? time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (time != null) {
+      selectedTime = time;
+    }
+    setState(() {});
   }
 
   @override
@@ -294,9 +298,9 @@ class _AddEventState extends State<AddEvent> {
                             category: items[selected],
                           );
                           if (originalTask == null) {
-                            FirebaseManager.createEvent(taskModel);
+                            viewModel.createEvent(taskModel);
                           } else {
-                            FirebaseManager.updateTask(
+                            viewModel.updateTask(
                               originalTask as TaskModel,
                               taskModel,
                             );
@@ -314,5 +318,10 @@ class _AddEventState extends State<AddEvent> {
         ),
       ),
     );
+  }
+  
+  @override
+  AddEventViewModel initViewModel() {
+    return AddEventViewModel();
   }
 }
