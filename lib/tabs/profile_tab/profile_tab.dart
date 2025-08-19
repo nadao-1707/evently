@@ -1,8 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/base.dart';
 import 'package:evently/core/theme_provider.dart';
 import 'package:evently/core/theming.dart';
-import 'package:evently/firebase/firebase_manager.dart';
 import 'package:evently/screens/login/login.dart';
+import 'package:evently/tabs/profile_tab/profile_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -15,25 +16,28 @@ class ProfileTab extends StatefulWidget {
   State<ProfileTab> createState() => _ProfileTabState();
 }
 
-class _ProfileTabState extends State<ProfileTab> {
+class _ProfileTabState extends BaseView<ProfileTab,ProfileViewModel> implements ProfileConnecter {
   String selectedLanguage = "English";
   String selectedTheme = "Light";
 
-  onFail(String message) {
+  @override
+  onFail(message) {
     return ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
+  onSuccess(provider) {
+      provider.cleardata();
+      Navigator.pushReplacementNamed(context, Login.routeName);
+  }
+
+  @override
   Widget build(BuildContext context) {
     var provider = Provider.of<ThemeProvider>(context);
     var userProvider = Provider.of<UserProvider>(context);
-    onSuccess() {
-      userProvider.cleardata();
-      Navigator.pushReplacementNamed(context, Login.routeName);
-    }
-
+    
     return Column(
       children: [
         AppBar(
@@ -188,7 +192,7 @@ class _ProfileTabState extends State<ProfileTab> {
               SizedBox(height: 246.h),
               ElevatedButton(
                 onPressed: () {
-                  FirebaseManager.logout(onSuccess, onFail);
+                  viewModel.logout();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: lightColors.warning,
@@ -214,5 +218,10 @@ class _ProfileTabState extends State<ProfileTab> {
         ),
       ],
     );
+  }
+  
+  @override
+  ProfileViewModel initViewModel() {
+    return ProfileViewModel();
   }
 }

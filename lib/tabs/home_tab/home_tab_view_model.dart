@@ -1,11 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:evently/base.dart';
+import 'package:evently/core/theme_provider.dart';
 import 'package:evently/models/task_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class HomeTabConnector extends BaseConnector {}
+abstract class HomeTabConnector extends BaseConnector {
+  toggleLanguage();
+  toggleTheme(ThemeProvider provider);
+}
 
 class HomeTabViewModel extends BaseViewModel<HomeTabConnector> {
+  int selected = 0;
+
+  changeCategory(index) {
+    selected = index;
+    notifyListeners();
+  }
+
   Stream<List<TaskModel>> getUserTasksCollectionByCategory(String category) {
     if (category == "all") {
       return FirebaseFirestore.instance

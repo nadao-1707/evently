@@ -18,9 +18,8 @@ class Login extends StatefulWidget {
   State<Login> createState() => _LoginState();
 }
 
-class _LoginState extends BaseView<Login,LoginViewModel>implements LoginConnector {
-
-  bool hideText = true;
+class _LoginState extends BaseView<Login, LoginViewModel>
+    implements LoginConnector {
   List<bool> selected = [true, false];
 
   var formKey = GlobalKey<FormState>();
@@ -108,19 +107,18 @@ class _LoginState extends BaseView<Login,LoginViewModel>implements LoginConnecto
                             }
                             return null;
                           },
-                          obscureText: hideText,
+                          obscureText: viewModel.hideText,
                           decoration: InputDecoration(
                             hintText: "Password",
                             prefixIcon: Icon(Icons.lock),
                             suffixIcon: IconButton(
                               icon: Icon(
-                                hideText
+                                viewModel.hideText
                                     ? Icons.visibility
                                     : Icons.visibility_off,
                               ),
                               onPressed: () {
-                                hideText = !hideText;
-                                setState(() {});
+                                viewModel.toggleHidden();
                               },
                             ),
                           ),
@@ -214,17 +212,7 @@ class _LoginState extends BaseView<Login,LoginViewModel>implements LoginConnecto
                   ),
                   ToggleButtons(
                     isSelected: selected,
-                    onPressed: (index) {
-                      selected[index] = true;
-                      if (index == 0) {
-                        context.setLocale(Locale('en'));
-                        selected[1] = false;
-                      } else {
-                        context.setLocale(Locale('ar'));
-                        selected[0] = false;
-                      }
-                      setState(() {});
-                    },
+                    onPressed: (index) {},
                     children: [
                       Image.asset("assets/icons/en.png", fit: BoxFit.cover),
                       Image.asset("assets/icons/ar.png", fit: BoxFit.cover),
@@ -238,14 +226,27 @@ class _LoginState extends BaseView<Login,LoginViewModel>implements LoginConnecto
       ),
     );
   }
-  
+
   @override
   LoginViewModel initViewModel() {
     return LoginViewModel();
   }
-  
+
   @override
   goToSignUp() {
     Navigator.pushNamed(context, SignUp.routeName);
+  }
+
+  @override
+  toggleTheme(provider, index) {
+    selected[index] = true;
+    if (index == 0) {
+      context.setLocale(Locale('en'));
+      selected[1] = false;
+    } else {
+      context.setLocale(Locale('ar'));
+      selected[0] = false;
+    }
+    setState(() {});
   }
 }

@@ -1,8 +1,9 @@
 // ignore_for_file: must_be_immutable
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/base.dart';
+import 'package:evently/cards/event_card/event_card_view_model.dart';
 import 'package:evently/core/theming.dart';
-import 'package:evently/firebase/firebase_manager.dart';
 import 'package:evently/models/task_model.dart';
 import 'package:evently/screens/add_event/add_event.dart';
 import 'package:flutter/material.dart';
@@ -10,18 +11,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EventCard extends StatefulWidget {
   TaskModel task;
-  EventCard({super.key,required this.task});
+  EventCard({super.key, required this.task});
 
   @override
   State<EventCard> createState() => _EventCardState();
 }
 
-class _EventCardState extends State<EventCard> {
+class _EventCardState extends BaseView<EventCard, EventCardViewModel>
+    implements EventCardConnector {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(context, AddEvent.routeName,arguments: widget.task);
+        Navigator.pushNamed(
+          context,
+          AddEvent.routeName,
+          arguments: widget.task,
+        );
       },
       child: Stack(
         children: [
@@ -85,13 +91,18 @@ class _EventCardState extends State<EventCard> {
                     ),
                     Spacer(),
                     IconButton(
-                      icon: Icon(widget.task.isFav?Icons.favorite_rounded: Icons.favorite_outline_rounded),
+                      icon: Icon(
+                        widget.task.isFav
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_outline_rounded,
+                      ),
                       onPressed: () {
-                        widget.task.isFav=!widget.task.isFav;
-                        setState(() {
-                          
-                        });
-                        FirebaseManager.changeFav(widget.task.title, widget.task.isFav);
+                        widget.task.isFav = !widget.task.isFav;
+                        setState(() {});
+                        viewModel.changeFav(
+                          widget.task.title,
+                          widget.task.isFav,
+                        );
                       },
                     ),
                   ],
@@ -102,5 +113,10 @@ class _EventCardState extends State<EventCard> {
         ],
       ),
     );
+  }
+
+  @override
+  EventCardViewModel initViewModel() {
+    return EventCardViewModel();
   }
 }

@@ -1,3 +1,4 @@
+import 'package:evently/core/theme_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:evently/base.dart';
 
@@ -5,9 +6,17 @@ abstract class LoginConnector implements BaseConnector {
   onSuccess();
   onFail(String message);
   goToSignUp();
+  toggleTheme(ThemeProvider provider,int index);
 }
 
 class LoginViewModel extends BaseViewModel<LoginConnector> {
+  bool hideText = true;
+
+  toggleHidden(){
+    hideText = !hideText;
+    notifyListeners();
+  }
+
   signIn(
     String email,
     String password,

@@ -9,6 +9,21 @@ abstract class AddEventConnector extends BaseConnector {
 }
 
 class AddEventViewModel extends BaseViewModel<AddEventConnector> {
+  int selected = 0;
+
+  changeSelected(int index) {
+    selected = index;
+    notifyListeners();
+  }
+
+  addOrUpdate(TaskModel? originalTask, TaskModel newTask) {
+    if (originalTask == null) {
+      createEvent(newTask);
+    } else {
+      updateTask(originalTask, newTask);
+    }
+  }
+
   updateTask(TaskModel oldData, TaskModel newData) async {
     final instance = await FirebaseFirestore.instance
         .collection("tasks")

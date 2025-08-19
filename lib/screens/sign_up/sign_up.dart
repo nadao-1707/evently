@@ -136,8 +136,7 @@ class _SignUpState extends BaseView<SignUp, SignUpViewModel>
                                     : Icons.visibility_off,
                               ),
                               onPressed: () {
-                                hideText = !hideText;
-                                setState(() {});
+                                viewModel.toggleHidden();
                               },
                             ),
                           ),
@@ -163,8 +162,7 @@ class _SignUpState extends BaseView<SignUp, SignUpViewModel>
                                     : Icons.visibility_off,
                               ),
                               onPressed: () {
-                                hideReText = !hideReText;
-                                setState(() {});
+                                viewModel.toggleHidden();
                               },
                             ),
                           ),
@@ -201,21 +199,13 @@ class _SignUpState extends BaseView<SignUp, SignUpViewModel>
                             decoration: TextDecoration.underline,
                           ),
                         ),
-                      ],
+                      ], 
                     ),
                   ),
                   ToggleButtons(
                     isSelected: selected,
                     onPressed: (index) {
-                      selected[index] = true;
-                      if (index == 0) {
-                        context.setLocale(Locale('en'));
-                        selected[1] = false;
-                      } else {
-                        context.setLocale(Locale('ar'));
-                        selected[0] = false;
-                      }
-                      setState(() {});
+                      toggleLanguage(index);
                     },
                     children: [
                       Image.asset("assets/icons/en.png", fit: BoxFit.cover),
@@ -229,5 +219,18 @@ class _SignUpState extends BaseView<SignUp, SignUpViewModel>
         ),
       ),
     );
+  }
+
+  @override
+  toggleLanguage(index) {
+    selected[index] = true;
+    if (index == 0) {
+      context.setLocale(Locale('en'));
+      selected[1] = false;
+    } else {
+      context.setLocale(Locale('ar'));
+      selected[0] = false;
+    }
+    setState(() {});
   }
 }

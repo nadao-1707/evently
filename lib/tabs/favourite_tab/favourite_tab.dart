@@ -1,6 +1,7 @@
-import 'package:evently/cards/event_card.dart';
+import 'package:evently/base.dart';
+import 'package:evently/cards/event_card/event_card.dart';
 import 'package:evently/core/theming.dart';
-import 'package:evently/firebase/firebase_manager.dart';
+import 'package:evently/tabs/favourite_tab/favourite_tab_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -11,7 +12,7 @@ class FavouriteTab extends StatefulWidget {
   State<FavouriteTab> createState() => _FavouriteTabState();
 }
 
-class _FavouriteTabState extends State<FavouriteTab> {
+class _FavouriteTabState extends BaseView<FavouriteTab,FavouriteTabViewModel> implements FavouriteConnector {
   TextEditingController searchController = TextEditingController();
   String query = "";
 
@@ -65,7 +66,7 @@ class _FavouriteTabState extends State<FavouriteTab> {
           ),
           Expanded(
             child: StreamBuilder(
-              stream: FirebaseManager.getUserFavTasksCollection(),
+              stream: viewModel.getUserFavTasksCollection(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(child: CircularProgressIndicator());
@@ -100,5 +101,10 @@ class _FavouriteTabState extends State<FavouriteTab> {
         ],
       ),
     );
+  }
+  
+  @override
+  FavouriteTabViewModel initViewModel() {
+    return FavouriteTabViewModel();
   }
 }

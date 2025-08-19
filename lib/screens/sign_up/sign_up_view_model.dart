@@ -6,10 +6,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 abstract class SignUpConnector extends BaseConnector {
   onSuccess();
   onFail(String message);
+  toggleLanguage(int index);
 }
 
 class SignUpViewModel extends BaseViewModel<SignUpConnector> {
   final UserProvider _provider=UserProvider();
+  bool hideText = true;
+
+  toggleHidden(){
+    hideText = !hideText;
+    notifyListeners();
+  }
 
   createUser(UserModel user, String uid) async {
     var reference = await _provider.getUsersCollection().doc(uid).set(user);
